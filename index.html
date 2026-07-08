@@ -241,6 +241,28 @@
   .rep-brow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:3.5px 0}
   .rep-brow .bl{width:78px;flex:0 0 auto;font-weight:600}
   .rep-brow .bw{width:40px;flex:0 0 auto;text-align:right;font-family:var(--mono);color:var(--muted)}
+
+  /* ── Scoring detail ───────────────────────────────────────── */
+  .calc-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+  .calc-step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;position:relative}
+  .cs-n{position:absolute;top:12px;right:15px;font:800 24px var(--sans);color:#eceae5}
+  .calc-step b{font-size:14.5px;display:block;margin-bottom:6px;max-width:24ch}
+  .calc-step p{font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .calc-step code{font-family:var(--mono);font-size:11.5px;background:var(--hair);padding:1px 5px;border-radius:4px}
+  .cs-caps{margin-top:10px;font:10.5px var(--mono);color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;line-height:1.6}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .calc-card,.calc-example{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:hidden}
+  .calc-card.accent{border-color:rgba(255,72,0,.4);box-shadow:inset 3px 0 0 var(--accent)}
+  .cc-h{font:700 14px var(--sans);margin-bottom:11px}
+  .cc-h span{font:400 12px var(--sans);color:var(--muted)}
+  .calc-card table td,.calc-example table td{font-size:12.5px;padding:6px 8px}
+  .calc-card table th,.calc-example table th{padding:5px 8px}
+  .calc-card .prov{margin-top:10px;font-size:11.5px}
+  .flag td{opacity:.5}
+  .calc-sum{margin-top:12px;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:11px 14px;line-height:1.7}
+  .calc-sum b{color:var(--accent)}
+  .mkt{font-weight:600}
+  @media(max-width:820px){.calc-steps,.calc-grid{grid-template-columns:1fr}}
 </style>
 
 <div class="argus">
@@ -266,6 +288,7 @@
       <nav class="topnav">
         <a href="#thesis">Overview</a>
         <a href="#usecases">Use cases</a>
+        <a href="#scoring">Scoring</a>
         <a href="#architecture">Architecture</a>
         <a href="#console">The console</a>
         <a href="#honesty">Transparency</a>
@@ -442,20 +465,19 @@
             <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">reputation · individual · score detail</span></div>
             <div class="screen-body">
               <div class="rep-hero">
-                <div class="rep-gauge g-high"><div class="rep-score">78</div><div class="rep-band">HIGH · conf 82%</div></div>
+                <div class="rep-gauge g-high"><div class="rep-score">78</div><div class="rep-band">HIGH · conf 93%</div></div>
                 <div class="rep-id">
                   <strong>Ana López</strong>
                   <span class="mono">fiverr · freelancer · Uruguay</span>
                   <div class="rep-sigchips"><span>reviews 4.8★ · 640</span><span>traffic 8k/mo</span><span>profile 3.0y</span><span>UY credit 720</span><span>cédula ✓</span></div>
                 </div>
               </div>
-              <div class="rep-break-h">Score breakdown · re-weighted over the 5 observed signals</div>
-              <div class="rep-brow"><span class="bl">reviews</span><div class="div-track"><span class="div-fill g" style="width:92%"></span></div><span class="bw">36%</span></div>
-              <div class="rep-brow"><span class="bl">UY credit</span><div class="div-track"><span class="div-fill g" style="width:72%"></span></div><span class="bw">29%</span></div>
-              <div class="rep-brow"><span class="bl">profile age</span><div class="div-track"><span class="div-fill a" style="width:58%"></span></div><span class="bw">14%</span></div>
-              <div class="rep-brow"><span class="bl">traffic</span><div class="div-track"><span class="div-fill a" style="width:42%"></span></div><span class="bw">14%</span></div>
-              <div class="rep-brow"><span class="bl">network</span><div class="div-track"><span class="div-fill r" style="width:30%"></span></div><span class="bw">7%</span></div>
-              <p class="prov" style="margin-top:12px">Bars = normalized signal value; % = its re-weighted share. The same model scores LinkedIn (network-led) &amp; Amazon (review-led); PK/PY market signals fold into the same re-weighting.</p>
+              <div class="rep-break-h">Score breakdown · re-weighted over the 4 observed signals</div>
+              <div class="rep-brow"><span class="bl">reviews</span><div class="div-track"><span class="div-fill g" style="width:95%"></span></div><span class="bw">38%</span></div>
+              <div class="rep-brow"><span class="bl">UY credit</span><div class="div-track"><span class="div-fill g" style="width:72%"></span></div><span class="bw">31%</span></div>
+              <div class="rep-brow"><span class="bl">profile age</span><div class="div-track"><span class="div-fill a" style="width:70%"></span></div><span class="bw">15%</span></div>
+              <div class="rep-brow"><span class="bl">traffic</span><div class="div-track"><span class="div-fill a" style="width:55%"></span></div><span class="bw">15%</span></div>
+              <p class="prov" style="margin-top:12px">Bars = normalized value (0–1); % = re-weighted share. <b>Network</b> wasn't observed → dropped &amp; the rest re-weighted, so confidence falls to 93% (not the score). Full math below ↓</p>
             </div>
           </div>
         </div>
@@ -529,6 +551,79 @@
         </div>
       </div>
 
+    </div>
+  </section>
+
+  <!-- SCORING DETAIL -->
+  <section class="band alt" id="scoring">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow kicker">Under the hood · the reputation score</span>
+        <h2>How the score is actually calculated</h2>
+        <p>No black box — three steps, and each market plugs in a slightly different signal set. Here's the exact arithmetic.</p>
+      </div>
+
+      <div class="calc-steps">
+        <div class="calc-step"><span class="cs-n">1</span><b>Normalize each signal to 0–1</b>
+          <p>Counts are log-scaled so they saturate — the 5,000th review barely moves the needle: <code>norm = log₁₀(x+1) ÷ log₁₀(cap+1)</code>, clamped 0–1.</p>
+          <div class="cs-caps">caps — reviews 5k · traffic 1M · age 3,650d (~10y) · network 50k · GitHub 5k · rating ÷5 · credit ÷1000</div>
+        </div>
+        <div class="calc-step"><span class="cs-n">2</span><b>Weight, then re-weight over what's present</b>
+          <p>Start from the platform's base weights, fold in the market signal for that country, then re-normalize over only the signals actually observed. A missing signal <b>redistributes</b> — it never zeros the score.</p>
+        </div>
+        <div class="calc-step"><span class="cs-n">3</span><b>Sum → score + a separate confidence</b>
+          <p><code>score = Σ(weight × norm) × 100</code>. Band: ≥70 high · 40–69 medium · &lt;40 low. And <b>confidence = observed weight ÷ observable weight</b> — how much of what we could see, we actually saw.</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-card">
+          <div class="cc-h">Base weights — by platform <span>(web signals, sum to 1)</span></div>
+          <div class="table-wrap" style="border:0"><table>
+            <thead><tr><th>Platform</th><th class="num">reviews</th><th class="num">traffic</th><th class="num">aging</th><th class="num">network</th></tr></thead>
+            <tbody>
+              <tr><td>LinkedIn</td><td class="num">0.15</td><td class="num">0.15</td><td class="num">0.25</td><td class="num">0.45</td></tr>
+              <tr><td>Fiverr</td><td class="num">0.50</td><td class="num">0.20</td><td class="num">0.20</td><td class="num">0.10</td></tr>
+              <tr><td>Amazon</td><td class="num">0.45</td><td class="num">0.30</td><td class="num">0.20</td><td class="num">0.05</td></tr>
+              <tr><td>Other</td><td class="num">0.30</td><td class="num">0.30</td><td class="num">0.20</td><td class="num">0.20</td></tr>
+            </tbody>
+          </table></div>
+          <p class="prov">LinkedIn is network-led; Fiverr &amp; Amazon are review-led — so the same profile scores differently by platform.</p>
+        </div>
+
+        <div class="calc-card accent">
+          <div class="cc-h">The market add-on <span>— this is what differs per market</span></div>
+          <div class="table-wrap" style="border:0"><table>
+            <thead><tr><th>Market</th><th>Signal folded in</th><th class="num">Weight</th><th>ID check</th></tr></thead>
+            <tbody>
+              <tr><td class="mkt">🌐 Global</td><td class="muted">web signals only</td><td class="num">—</td><td class="muted">—</td></tr>
+              <tr><td class="mkt">🇺🇾 Uruguay</td><td>consented credit score (0–1000)</td><td class="num good">+0.40</td><td class="mono">cédula</td></tr>
+              <tr><td class="mkt">🇵🇰 Pakistan</td><td>FBR filer · PSEB · GitHub</td><td class="num good">+0.35</td><td class="mono">—</td></tr>
+              <tr><td class="mkt">🇵🇾 Paraguay</td><td>SET active · REDIEX · MIPYMES</td><td class="num good">+0.30</td><td class="mono">RUC (mod-11)</td></tr>
+            </tbody>
+          </table></div>
+          <p class="prov">Company variant folds a <b>market-standing</b> block instead: 🇵🇰 +0.25 (adds PACRA/VIS rating + PSX listing) · 🇵🇾 +0.22 (adds Feller/Solventa + BVA listing).</p>
+        </div>
+      </div>
+
+      <div class="calc-example">
+        <div class="cc-h">Worked example — <span>Ana López · Fiverr · Uruguay (score 78)</span></div>
+        <div class="table-wrap" style="border:0"><table>
+          <thead><tr><th>Signal</th><th class="num">raw wt</th><th>observed?</th><th class="num">re-weighted</th><th class="num">norm</th><th class="num">contribution</th></tr></thead>
+          <tbody>
+            <tr><td>reviews (4.8★ · 640)</td><td class="num">0.50</td><td class="good">yes</td><td class="num">0.385</td><td class="num">0.95</td><td class="num">0.366</td></tr>
+            <tr><td>UY credit (720)</td><td class="num">0.40</td><td class="good">yes</td><td class="num">0.308</td><td class="num">0.72</td><td class="num">0.222</td></tr>
+            <tr><td>profile age (3.0y)</td><td class="num">0.20</td><td class="good">yes</td><td class="num">0.154</td><td class="num">0.70</td><td class="num">0.108</td></tr>
+            <tr><td>traffic (8k/mo)</td><td class="num">0.20</td><td class="good">yes</td><td class="num">0.154</td><td class="num">0.55</td><td class="num">0.085</td></tr>
+            <tr class="flag"><td>network</td><td class="num">0.10</td><td class="bad">no</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          </tbody>
+        </table></div>
+        <div class="calc-sum">
+          Σ present weight = 0.50+0.40+0.20+0.20 = <b>1.30</b> &nbsp;·&nbsp; observable = 1.40 &nbsp;→&nbsp; <b>confidence = 1.30 ÷ 1.40 = 0.93</b><br>
+          score = Σ contribution = 0.366 + 0.222 + 0.108 + 0.085 = 0.781 &nbsp;→&nbsp; <b>78 / 100 · HIGH</b><br>
+          <span class="muted">Network was missing, so its 0.10 redistributed across the other four and confidence dropped to 93% — the score itself stays honest.</span>
+        </div>
+      </div>
     </div>
   </section>
 
