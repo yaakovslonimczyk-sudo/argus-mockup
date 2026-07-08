@@ -1,0 +1,859 @@
+<style>
+  :root{
+    --shell:#13151d;        /* console frame: ink-slate, blue-biased (not pure black) */
+    --shell-2:#191c26;
+    --line-dk:rgba(255,255,255,.10);
+    --ink:#1b1d24;          /* text on light */
+    --ink-2:#3a3d47;
+    --muted:#6b6f7a;
+    --paper:#f5f4f1;        /* warm-neutral content ground */
+    --card:#ffffff;
+    --line:#e6e5e1;
+    --hair:#eeede9;
+    --accent:#ff4800;       /* Payoneer signal-orange (brand) */
+    --accent-2:#ff6a33;
+    --on-dark:#ececf1;
+    --on-dark-mut:#9297a4;
+    --good:#0c8f51; --good-bg:rgba(21,196,116,.14);
+    --warn:#b7791f; --warn-bg:rgba(223,159,2,.16);
+    --bad:#c2360b;  --bad-bg:rgba(255,72,0,.13);
+    --radius:14px;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  .argus{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .argus img{max-width:100%}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{text-wrap:balance;margin:0;font-weight:750;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:inherit}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .mono{font-family:var(--mono)}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* ── Console chrome / top bar ─────────────────────────────── */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(19,21,29,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-dk);color:var(--on-dark)}
+  .topbar .wrap{display:flex;align-items:center;gap:18px;height:58px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.01em;font-size:17px}
+  .eye{width:26px;height:26px;flex:0 0 auto;color:#ececf1}
+  .brand .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--on-dark-mut);text-transform:uppercase;font-weight:500}
+  .topnav{margin-left:auto;display:flex;gap:4px}
+  .topnav a{font-size:13px;color:var(--on-dark-mut);text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:500}
+  .topnav a:hover{color:var(--on-dark);background:rgba(255,255,255,.06)}
+  .pill-live{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--good);border:1px solid rgba(21,196,116,.3);padding:4px 9px;border-radius:999px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(21,196,116,.5);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(21,196,116,.45)}70%{box-shadow:0 0 0 7px rgba(21,196,116,0)}100%{box-shadow:0 0 0 0 rgba(21,196,116,0)}}
+
+  /* ── Hero ─────────────────────────────────────────────────── */
+  .hero{position:relative;background:radial-gradient(120% 90% at 78% 8%,#20232f 0%,var(--shell) 55%);color:var(--on-dark);overflow:hidden;border-bottom:1px solid var(--line-dk)}
+  #radar{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+  .hero .wrap{position:relative;z-index:2;padding:70px 24px 60px}
+  .hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.02;max-width:16ch}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero .lede{margin-top:22px;max-width:60ch;font-size:clamp(16px,1.6vw,19px);color:#cdd0da}
+  .hero .note{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--on-dark-mut)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:44px;background:var(--line-dk);border:1px solid var(--line-dk);border-radius:var(--radius);overflow:hidden}
+  .kpi{background:rgba(20,22,30,.7);padding:18px 20px}
+  .kpi b{font-size:30px;font-weight:750;display:block;letter-spacing:-.02em}
+  .kpi span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-mut)}
+
+  /* ── Pipeline strip ───────────────────────────────────────── */
+  .pipe{background:var(--shell-2);color:var(--on-dark);border-bottom:1px solid var(--line-dk)}
+  .pipe .wrap{padding:26px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+  .step{font-family:var(--mono);font-size:12.5px;color:#d7dae2;background:rgba(255,255,255,.05);border:1px solid var(--line-dk);padding:8px 13px;border-radius:9px}
+  .step b{color:var(--accent);font-weight:600}
+  .arrow{color:var(--on-dark-mut);font-size:13px}
+
+  /* ── Section scaffolding ──────────────────────────────────── */
+  section.band{padding:66px 0}
+  .band.alt{background:linear-gradient(180deg,#fff, #faf9f6)}
+  .sec-head{max-width:64ch;margin-bottom:34px}
+  .sec-head h2{font-size:clamp(24px,3vw,34px)}
+  .sec-head p{margin-top:12px;color:var(--muted);font-size:16.5px}
+  .kicker{display:block;margin-bottom:12px}
+
+  /* ── Use-case navigator ───────────────────────────────────── */
+  .uc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+  .uc-tab{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;cursor:pointer;transition:.15s;display:inline-flex;gap:9px;align-items:center}
+  .uc-tab .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .uc-tab:hover{border-color:#d4d3ce}
+  .uc-tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .uc-tab[aria-selected="true"] .n{color:var(--accent-2)}
+  .uc-panel{display:none}
+  .uc-panel.on{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .uc-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:start}
+  .uc-story h3{font-size:23px}
+  .uc-q{font-family:var(--mono);font-size:12.5px;color:var(--accent);margin-bottom:6px;letter-spacing:.02em}
+  .uc-story p{color:var(--ink-2);margin-top:14px;font-size:15.5px}
+  .uc-meta{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  .uc-meta .row{display:flex;gap:10px;font-size:13.5px;align-items:baseline}
+  .uc-meta .k{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);width:96px;flex:0 0 auto}
+  .uc-meta code{font-family:var(--mono);font-size:12px;background:var(--hair);padding:2px 7px;border-radius:5px}
+
+  /* Data card (mock screen) */
+  .screen{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02),0 12px 32px -18px rgba(20,20,30,.25)}
+  .screen-bar{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:1px solid var(--hair);background:#fafaf8}
+  .screen-bar .dots{display:flex;gap:5px}
+  .screen-bar .dots i{width:9px;height:9px;border-radius:50%;background:#dcdbd6;display:block}
+  .screen-bar .t{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:4px}
+  .screen-body{padding:16px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;letter-spacing:.02em}
+  .b-real{background:var(--good-bg);color:var(--good)}
+  .b-rep{background:#efeee9;color:var(--muted)}
+  .b-ofac{background:var(--bad-bg);color:var(--bad)} .b-un{background:var(--warn-bg);color:var(--warn)} .b-eu{background:rgba(60,90,200,.14);color:#2f49b0}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{font-family:var(--mono);text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:7px 10px}
+  td{padding:8px 10px;border-top:1px solid var(--hair)}
+  tbody tr:hover{background:#fbfbf9}
+  .tr-flag{background:rgba(255,72,0,.05)}
+  .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin-bottom:14px}
+  .kpi-mini{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .kpi-mini b{font-size:22px;font-weight:750;display:block;letter-spacing:-.02em}
+  .kpi-mini span{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+  .band-chip{font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+  .band-high{background:var(--good-bg);color:var(--good)} .band-medium{background:var(--warn-bg);color:var(--warn)} .band-low{background:var(--bad-bg);color:var(--bad)}
+  .good{color:var(--good);font-weight:600} .bad{color:var(--bad);font-weight:600} .warnc{color:var(--warn);font-weight:600}
+
+  /* divergence bars */
+  .div-row{display:flex;align-items:center;gap:12px;padding:5px 0;font-size:13px}
+  .div-lbl{width:82px;flex:0 0 auto;font-family:var(--mono);font-weight:600}
+  .div-track{flex:1;position:relative;height:12px;background:var(--hair);border-radius:999px;overflow:hidden;min-width:80px}
+  .div-tau{position:absolute;top:-2px;bottom:-2px;left:10%;width:2px;background:var(--ink);opacity:.5}
+  .div-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+  .g{background:#15c474}.a{background:#df9f02}.r{background:#ff4800}
+  .div-bps{width:66px;flex:0 0 auto;text-align:right;font-family:var(--mono);font-weight:700}
+
+  /* ── Console (app replica) ────────────────────────────────── */
+  .console{background:var(--shell);border-radius:18px;overflow:hidden;border:1px solid var(--line-dk);box-shadow:0 30px 70px -40px rgba(10,12,20,.6)}
+  .console-chrome{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line-dk)}
+  .console-chrome .u{font-family:var(--mono);font-size:11.5px;color:var(--on-dark-mut);margin-left:6px}
+  .ctabs{display:flex;gap:2px;overflow-x:auto;padding:8px 10px;background:var(--shell-2);border-bottom:1px solid var(--line-dk);scrollbar-width:thin}
+  .ctab{white-space:nowrap;font-size:12.5px;color:var(--on-dark-mut);background:transparent;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:500}
+  .ctab:hover{color:var(--on-dark);background:rgba(255,255,255,.05)}
+  .ctab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .cbody{background:#f3f2ef;padding:18px;min-height:340px}
+  .cpanel{display:none}.cpanel.on{display:block;animation:fade .25s ease}
+  .cpanel h4{font-size:16px;margin:0 0 3px}
+  .cpanel .desc{color:var(--muted);font-size:13px;margin-bottom:14px;max-width:70ch}
+
+  .schemachips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .schemachip{font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;display:inline-flex;gap:7px;align-items:center}
+  .schemachip .c{font-family:var(--mono);font-size:10px;background:var(--hair);color:var(--muted);border-radius:999px;padding:1px 6px}
+  .schemachip.sel{background:var(--ink);color:#fff;border-color:var(--ink)} .schemachip.sel .c{background:rgba(255,255,255,.2);color:#fff}
+
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mini-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .mini-card .h{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  .seg{display:flex;gap:2px;height:7px;margin:9px 0}
+  .seg i{flex:1;border-radius:2px;display:block}
+  .seg .sg{background:#15c474}.seg .sa{background:#df9f02}.seg .sr{background:#ff4800}.seg .sn{background:#e6e5e1}
+  .prov{font-size:12px;color:var(--muted)}
+  .prov b{color:var(--ink)}
+  .gauge{display:flex;align-items:center;gap:16px}
+  .gauge .num{font-size:46px;font-weight:800;letter-spacing:-.03em;color:var(--good);font-family:var(--sans)}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+
+  /* honesty */
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend b{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px}
+  .foot{background:var(--shell);color:var(--on-dark);padding:40px 0}
+  .foot .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .foot p{color:var(--on-dark-mut);font-size:13.5px;max-width:60ch}
+  .cta{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;font-weight:650;font-size:14px;padding:11px 18px;border-radius:10px;text-decoration:none}
+
+  .callout{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:14px;color:var(--ink-2)}
+  .callout b{color:var(--ink)}
+
+  @media(max-width:820px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .uc-grid,.cols2{grid-template-columns:1fr}
+    .topnav{display:none}
+    .div-bps{width:58px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* ── Architecture ─────────────────────────────────────────── */
+  .arch{background:radial-gradient(130% 130% at 50% -20%,#22252f 0%,var(--shell) 58%);color:var(--on-dark);border-top:1px solid var(--line-dk);border-bottom:1px solid var(--line-dk)}
+  .arch .sec-head h2{color:#fff}
+  .arch .sec-head p{color:#b8bcc9}
+  .arch-toggle{display:inline-flex;gap:3px;background:rgba(255,255,255,.05);border:1px solid var(--line-dk);border-radius:11px;padding:3px;margin-bottom:26px}
+  .arch-toggle button{background:transparent;border:0;color:var(--on-dark-mut);font:600 13px var(--sans);padding:9px 18px;border-radius:8px;cursor:pointer}
+  .arch-toggle button[aria-selected="true"]{background:var(--accent);color:#fff}
+  .arch-view{display:none}.arch-view.on{display:block;animation:fade .3s ease}
+
+  .sysmap{display:grid;grid-template-columns:1fr 44px 1.35fr 44px 1fr;gap:0;align-items:stretch}
+  .lane{display:flex;flex-direction:column;gap:10px}
+  .lane-h{font:600 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-2);margin-bottom:2px}
+  .node{background:#1b1e28;border:1px solid var(--line-dk);border-radius:11px;padding:11px 13px;position:relative}
+  .node b{font-size:13.5px;font-weight:650;color:#fff;display:block}
+  .node span{font:11px var(--mono);color:#9297a4}
+  .node .real{position:absolute;top:10px;right:10px;font:600 9px var(--mono);color:var(--good);background:var(--good-bg);padding:2px 6px;border-radius:999px;letter-spacing:.04em}
+  .node .rep{position:absolute;top:10px;right:10px;font:600 9px var(--mono);color:var(--on-dark-mut);background:rgba(255,255,255,.06);padding:2px 6px;border-radius:999px}
+  .lane.core .corebox{flex:1;background:rgba(255,72,0,.05);border:1px solid rgba(255,72,0,.28);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .pipe-mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pnode{font:600 12px var(--sans);color:#fff;background:#20232f;border:1px solid var(--line-dk);border-radius:9px;padding:9px 12px;text-align:center;line-height:1.25}
+  .pnode span{display:block;font:9.5px var(--mono);color:#9297a4;font-weight:400}
+  .pnode.hub{background:linear-gradient(180deg,#2a1d13,#20232f);border-color:rgba(255,72,0,.5)}
+  .pnode.hub b{color:var(--accent-2)}
+  .pchev{color:var(--accent);font-size:15px}
+  .sat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .satc{font:11.5px var(--sans);color:#cdd0da;background:rgba(255,255,255,.04);border:1px solid var(--line-dk);border-radius:9px;padding:8px 10px}
+  .satc b{color:#fff;font-weight:650;font-size:12px;display:block}
+  .flowcol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--accent)}
+  .flowcol i{font-style:normal;font-size:15px;animation:flowpulse 1.4s ease-in-out infinite}
+  .flowcol i:nth-child(2){animation-delay:.18s}.flowcol i:nth-child(3){animation-delay:.36s}
+  @keyframes flowpulse{0%,100%{opacity:.25}50%{opacity:1}}
+  .platform{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.03);border:1px solid var(--line-dk);border-radius:12px;padding:14px 18px}
+  .platform .pf{font:12px var(--mono);color:#b8bcc9}
+  .platform .pf b{color:#fff}
+  .zero{font:700 11px var(--mono);color:var(--accent);border:1px solid rgba(255,72,0,.4);border-radius:999px;padding:5px 12px;letter-spacing:.06em;white-space:nowrap}
+
+  .arch-fn{display:flex;flex-direction:column;gap:10px}
+  .fn-layer{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center;background:rgba(255,255,255,.03);border:1px solid var(--line-dk);border-left:3px solid var(--accent);border-radius:12px;padding:15px 18px}
+  .fn-t{font-weight:700;font-size:15px;color:#fff}
+  .fn-t span{display:block;font:10.5px var(--mono);color:var(--on-dark-mut);font-weight:500;margin-top:4px;letter-spacing:.04em}
+  .fn-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .fn-chip{font:12px var(--sans);color:#cdd0da;background:rgba(255,255,255,.05);border:1px solid var(--line-dk);border-radius:999px;padding:5px 11px}
+  @media(max-width:900px){
+    .sysmap{grid-template-columns:1fr;gap:12px}
+    .flowcol{flex-direction:row}.flowcol i{transform:rotate(90deg)}
+    .fn-layer{grid-template-columns:1fr;gap:9px}
+  }
+</style>
+
+<div class="argus">
+
+  <!-- Argus mark: an all-seeing aperture — the eye of Argus Panoptes ringed by watch-ticks (his hundred eyes) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="argus-mark" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17.6" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="0.5 6.15" stroke-linecap="round" opacity=".8"/>
+      <path d="M6.5 20 Q20 8.4 33.5 20 Q20 31.6 6.5 20 Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="20" cy="20" r="5.4" fill="var(--accent)"/>
+      <circle cx="20" cy="20" r="2" fill="#0f1118"/>
+      <circle cx="18.4" cy="18.4" r="1" fill="#fff" opacity=".85"/>
+    </symbol>
+  </defs></svg>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="eye" aria-hidden="true"><use href="#argus-mark"/></svg>
+        Argus <span class="sub">/ data intelligence</span>
+      </div>
+      <nav class="topnav">
+        <a href="#thesis">Overview</a>
+        <a href="#usecases">Use cases</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#console">The console</a>
+        <a href="#honesty">Transparency</a>
+      </nav>
+      <span class="pill-live"><span class="dot"></span>live · 7 real feeds</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="thesis">
+    <canvas id="radar" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <span class="eyebrow">Payoneer · schema-driven web-data hub</span>
+      <h1 style="margin-top:18px">Argus watches the open web so your desks <em>don't have to.</em></h1>
+      <p class="lede">Declare a data schema — which sources, how fresh, who gets notified — and Argus keeps it continuously current, cross-checked against a second source, and delivered. One pipeline serves competitor pricing, sanctions, FX, and counterparty KYC. Every number traces back to a real, dated source.</p>
+      <p class="note">Interactive mockup · no login required · the live system runs inside Payoneer behind SSO</p>
+      <div class="kpis">
+        <div class="kpi"><b class="tnum">6</b><span>use cases, one engine</span></div>
+        <div class="kpi"><b class="tnum">7</b><span>real data feeds</span></div>
+        <div class="kpi"><b class="tnum">3</b><span>sanctions authorities</span></div>
+        <div class="kpi"><b class="tnum">0</b><span>egress dependencies</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <div class="pipe">
+    <div class="wrap">
+      <span class="step">fetch <b>+ conditional-GET</b></span><span class="arrow">→</span>
+      <span class="step">content-hash <b>short-circuit</b></span><span class="arrow">→</span>
+      <span class="step">field-level <b>diff</b></span><span class="arrow">→</span>
+      <span class="step"><b>SCD2</b> history</span><span class="arrow">→</span>
+      <span class="step">dual-brain <b>resolve</b></span><span class="arrow">→</span>
+      <span class="step">HMAC <b>fan-out</b></span>
+    </div>
+  </div>
+
+  <!-- USE CASES -->
+  <section class="band" id="usecases">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow kicker">The narrative · six questions Argus answers</span>
+        <h2>Same engine, six jobs. Pick one.</h2>
+        <p>Each use case is just a declared schema plus a source and a subscriber. Click through — the data shown is really flowing in the system today.</p>
+      </div>
+
+      <div class="uc-tabs" role="tablist" id="ucTabs">
+        <button class="uc-tab" role="tab" aria-selected="true" data-uc="fx"><span class="n">01</span> Competitor pricing</button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-uc="sanc"><span class="n">02</span> Sanctions watch</button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-uc="mid"><span class="n">03</span> FX cross-check</button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-uc="rep"><span class="n">04</span> Individual reputation</button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-uc="kyc"><span class="n">05</span> Company KYC</button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-uc="pep"><span class="n">06</span> PEP screening</button>
+      </div>
+
+      <!-- UC1 FX competitor -->
+      <div class="uc-panel on" data-uc="fx">
+        <div class="uc-grid">
+          <div class="uc-story">
+            <p class="uc-q">"Are we priced to win this corridor?"</p>
+            <h3>Competitor remittance pricing</h3>
+            <p>Argus tracks what Wise, Remitly, Western Union, MoneyGram and Ria actually charge, per corridor — fee and FX margin rolled into a real all-in cost. When a rival moves, the Pricing desk hears about it.</p>
+            <div class="uc-meta">
+              <div class="row"><span class="k">Schema</span><code>competitor_fx_offer</code></div>
+              <div class="row"><span class="k">Source</span><span>World Bank Remittance Prices Worldwide <span class="badge b-real">REAL · 2025 Q3</span></span></div>
+              <div class="row"><span class="k">Signal</span><span>field-level price diff → material change → webhook</span></div>
+              <div class="row"><span class="k">Delivered to</span><span>Pricing desk · FX desk (USA corridors)</span></div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">explorer · competitor_fx_offer</span></div>
+            <div class="screen-body">
+              <div class="kpi-row">
+                <div class="kpi-mini"><b class="tnum">18</b><span>offers</span></div>
+                <div class="kpi-mini"><b class="tnum">5</b><span>firms</span></div>
+                <div class="kpi-mini"><b class="tnum">0.76%</b><span>cheapest all-in</span></div>
+              </div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Firm</th><th>Corridor</th><th class="num">Rate</th><th class="num">All-in</th></tr></thead>
+                <tbody>
+                  <tr><td>Ria</td><td class="mono">USA-IND</td><td class="num">86.84</td><td class="num good">0.76%</td></tr>
+                  <tr><td>Wise</td><td class="mono">USA-BRA</td><td class="num">5.4995</td><td class="num good">1.50%</td></tr>
+                  <tr><td>Remitly</td><td class="mono">USA-IND</td><td class="num">86.71</td><td class="num">2.39%</td></tr>
+                  <tr><td>MoneyGram</td><td class="mono">USA-COL</td><td class="num">3945.6</td><td class="num warnc">5.12%</td></tr>
+                  <tr><td>Western Union</td><td class="mono">USA-COL</td><td class="num">3922.9</td><td class="num bad">5.19%</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UC2 sanctions -->
+      <div class="uc-panel" data-uc="sanc">
+        <div class="uc-grid">
+          <div class="uc-story">
+            <p class="uc-q">"Was a new entity just designated?"</p>
+            <h3>Sanctions watch — OFAC · UN · EU</h3>
+            <p>Three sanctions authorities, one schema. Because each fetch is the complete list, Argus detects both new designations and quiet removals — and the dual-brain resolves whether a new name is genuinely new or an alias of one already listed.</p>
+            <div class="uc-meta">
+              <div class="row"><span class="k">Schema</span><code>sanctioned_entity</code></div>
+              <div class="row"><span class="k">Sources</span><span>OFAC SDN <span class="badge b-real">REAL</span> · UN SC <span class="badge b-real">REAL</span> · EU FSF <span class="badge b-real">REAL</span></span></div>
+              <div class="row"><span class="k">Signal</span><span>new-designation + delist detection + alias resolution</span></div>
+              <div class="row"><span class="k">Delivered to</span><span>Compliance desk</span></div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">explorer · sanctioned_entity</span></div>
+            <div class="screen-body">
+              <div class="kpi-row">
+                <div class="kpi-mini"><b class="tnum">51</b><span>designations</span></div>
+                <div class="kpi-mini"><b class="tnum">3</b><span>authorities</span></div>
+                <div class="kpi-mini"><b class="tnum">2</b><span>new this run</span></div>
+              </div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Authority</th><th>Name</th><th>Program</th><th>Nat.</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge b-ofac">OFAC</span></td><td>BANCO NACIONAL DE CUBA</td><td class="mono">CUBA</td><td class="mono">—</td></tr>
+                  <tr><td><span class="badge b-ofac">OFAC</span></td><td>CIMEX, S.A.</td><td class="mono">CUBA</td><td class="mono">—</td></tr>
+                  <tr><td><span class="badge b-un">UN</span></td><td>KOREA UNITED DEVELOPMENT BANK</td><td class="mono">UN-SC1718</td><td class="mono">KP</td></tr>
+                  <tr><td><span class="badge b-un">UN</span></td><td>GREEN PINE ASSOCIATED CORP.</td><td class="mono">UN-SC1718</td><td class="mono">KP</td></tr>
+                  <tr><td><span class="badge b-eu">EU</span></td><td>OJSC EHMZ (Zelinsky)</td><td class="mono">EU-UKR</td><td class="mono">RU</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UC3 mid-market cross-check -->
+      <div class="uc-panel" data-uc="mid">
+        <div class="uc-grid">
+          <div class="uc-story">
+            <p class="uc-q">"Can we trust the rate we booked?"</p>
+            <h3>Mid-market FX, cross-checked</h3>
+            <p>Two independent real feeds — the ECB reference rate and a market feed — are compared on the same pair, in basis points. Agreement is a data-quality signal you can't fake: two sources, one subtraction, no model. A gap flags a rate worth a second look.</p>
+            <div class="uc-meta">
+              <div class="row"><span class="k">Schema</span><code>fx_rate</code></div>
+              <div class="row"><span class="k">Sources</span><span>ECB (Frankfurter) <span class="badge b-real">REAL</span> · exchangerate-api <span class="badge b-real">REAL</span></span></div>
+              <div class="row"><span class="k">Signal</span><span>cross-source divergence (bps) → the data-quality hero</span></div>
+              <div class="row"><span class="k">Delivered to</span><span>FX aggregation desk</span></div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">data quality · ECB vs market</span></div>
+            <div class="screen-body">
+              <p style="font-size:13px;font-weight:650;margin-bottom:12px">4 / 5 pairs agree within 10 bps · mean divergence 4.0 bps</p>
+              <div class="div-row"><span class="div-lbl">EUR-USD</span><div class="div-track"><span class="div-tau"></span><span class="div-fill a" style="width:13%"></span></div><span class="div-bps warnc">13.1 bps</span></div>
+              <div class="div-row"><span class="div-lbl">EUR-GBP</span><div class="div-track"><span class="div-tau"></span><span class="div-fill g" style="width:3%"></span></div><span class="div-bps good">2.2 bps</span></div>
+              <div class="div-row"><span class="div-lbl">EUR-CHF</span><div class="div-track"><span class="div-tau"></span><span class="div-fill g" style="width:4%"></span></div><span class="div-bps good">3.3 bps</span></div>
+              <div class="div-row"><span class="div-lbl">EUR-BRL</span><div class="div-track"><span class="div-tau"></span><span class="div-fill g" style="width:2%"></span></div><span class="div-bps good">1.5 bps</span></div>
+              <div class="div-row"><span class="div-lbl">EUR-JPY</span><div class="div-track"><span class="div-tau"></span><span class="div-fill g" style="width:1%"></span></div><span class="div-bps good">0.2 bps</span></div>
+              <p class="prov" style="margin-top:12px">ecb 1.1433 · market 1.1418 &nbsp;→&nbsp; the tick at 10 bps is the trust threshold.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UC4 reputation -->
+      <div class="uc-panel" data-uc="rep">
+        <div class="uc-grid">
+          <div class="uc-story">
+            <p class="uc-q">"Is this freelancer who they claim to be?"</p>
+            <h3>Individual reputation score</h3>
+            <p>A transparent 0–100 score from URL traffic, reviews, profile age and network — weighted by platform (LinkedIn is network-led; Fiverr is review-led). Missing signals lower the <em>confidence</em>, never silently fake the score.</p>
+            <div class="uc-meta">
+              <div class="row"><span class="k">Schema</span><code>reputation_subject</code></div>
+              <div class="row"><span class="k">Source</span><span>observed profile KPIs <span class="badge b-rep">representative</span> · real via paste-ingest</span></div>
+              <div class="row"><span class="k">Signal</span><span>score + band + confidence, fully auditable</span></div>
+              <div class="row"><span class="k">Delivered to</span><span>Risk desk</span></div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">reputation · individual</span></div>
+            <div class="screen-body">
+              <div class="table-wrap"><table>
+                <thead><tr><th>Name</th><th>Platform</th><th class="num">Score</th><th>Band</th><th class="num">Conf.</th></tr></thead>
+                <tbody>
+                  <tr><td>A. Mercer</td><td class="mono">linkedin</td><td class="num">82</td><td><span class="band-chip band-high">high</span></td><td class="num">0.90</td></tr>
+                  <tr><td>J. Okafor</td><td class="mono">fiverr</td><td class="num">67</td><td><span class="band-chip band-medium">medium</span></td><td class="num">0.75</td></tr>
+                  <tr><td>L. Santos</td><td class="mono">amazon</td><td class="num">41</td><td><span class="band-chip band-medium">medium</span></td><td class="num">0.50</td></tr>
+                  <tr><td>D. Kim</td><td class="mono">other</td><td class="num">23</td><td><span class="band-chip band-low">low</span></td><td class="num">0.40</td></tr>
+                </tbody>
+              </table></div>
+              <p class="prov" style="margin-top:12px">Every score opens to its breakdown: signal · weight · contribution.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UC5 company KYC -->
+      <div class="uc-panel" data-uc="kyc">
+        <div class="uc-grid">
+          <div class="uc-story">
+            <p class="uc-q">"Should we onboard this company?"</p>
+            <h3>Company KYC & counterparty vetting</h3>
+            <p>Registration status, identity-match (from Payoneer's KYC backend), domain age, and — the real teeth — an on-platform screen against the sanctions & PEP lists already in the hub. A sanctions hit hard-caps the band to LOW, no matter how good the web reputation looks.</p>
+            <div class="uc-meta">
+              <div class="row"><span class="k">Schema</span><code>company_subject</code></div>
+              <div class="row"><span class="k">Real signals</span><span>sanctions/PEP screening · RDAP domain age <span class="badge b-real">REAL</span></span></div>
+              <div class="row"><span class="k">Gate</span><span>sanctions match ⇒ band LOW (KYC hard-gate)</span></div>
+              <div class="row"><span class="k">Delivered to</span><span>KYC desk</span></div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">reputation · company (KYC)</span></div>
+            <div class="screen-body">
+              <div class="table-wrap"><table>
+                <thead><tr><th>Company</th><th>Registry</th><th class="num">Age</th><th>Band</th><th>Risk</th></tr></thead>
+                <tbody>
+                  <tr><td>MercadoLibre S.A.</td><td class="good">active</td><td class="num">27 yr</td><td><span class="band-chip band-high">high</span></td><td class="mono">—</td></tr>
+                  <tr><td>Nubank</td><td class="good">active</td><td class="num">12 yr</td><td><span class="band-chip band-high">high</span></td><td class="mono">—</td></tr>
+                  <tr class="tr-flag"><td>CIMEX Trading LLC</td><td class="good">active</td><td class="num">—</td><td><span class="band-chip band-low">low</span></td><td class="bad">sanctions match: OFAC</td></tr>
+                  <tr><td>Ghost Traders Ltd</td><td class="bad">not_found</td><td class="num">—</td><td><span class="band-chip band-low">low</span></td><td class="bad">not registered · id mismatch</td></tr>
+                </tbody>
+              </table></div>
+              <div class="callout" style="margin-top:12px"><b>CIMEX Trading LLC</b> looks clean — active, verified, decent traffic — but its name matches the real OFAC-designated <b>CIMEX</b> already in the hub. Argus gates it <b>LOW</b>. That's the screen doing its job.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UC6 PEP -->
+      <div class="uc-panel" data-uc="pep">
+        <div class="uc-grid">
+          <div class="uc-story">
+            <p class="uc-q">"Is this counterparty politically exposed?"</p>
+            <h3>PEP screening</h3>
+            <p>A real politically-exposed-persons watchlist (OpenSanctions) sits alongside the sanctions lists. The same screen that catches sanctions flags a PEP name — but a PEP match is <em>informational</em>: it lowers confidence and asks for review, it doesn't auto-reject. False positives on common names are engineered out.</p>
+            <div class="uc-meta">
+              <div class="row"><span class="k">Schema</span><code>pep_target</code></div>
+              <div class="row"><span class="k">Source</span><span>OpenSanctions PEP (CIA world leaders) <span class="badge b-real">REAL</span></span></div>
+              <div class="row"><span class="k">Signal</span><span>name-match → informational flag + review</span></div>
+              <div class="row"><span class="k">Delivered to</span><span>KYC · Compliance</span></div>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">explorer · pep_target</span></div>
+            <div class="screen-body">
+              <div class="kpi-row">
+                <div class="kpi-mini"><b class="tnum">18</b><span>PEPs</span></div>
+                <div class="kpi-mini"><b class="tnum">14</b><span>countries</span></div>
+                <div class="kpi-mini"><b class="tnum">CC-BY</b><span>licensed</span></div>
+              </div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Name</th><th>Country</th><th>List</th></tr></thead>
+                <tbody>
+                  <tr><td>Javier Milei</td><td class="mono">AR</td><td><span class="badge b-rep">PEP</span></td></tr>
+                  <tr><td>Luiz Inácio Lula da Silva</td><td class="mono">BR</td><td><span class="badge b-rep">PEP</span></td></tr>
+                  <tr><td>Claudia Sheinbaum</td><td class="mono">MX</td><td><span class="badge b-rep">PEP</span></td></tr>
+                  <tr><td>Xi Jinping</td><td class="mono">CN</td><td><span class="badge b-rep">PEP</span></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="band arch" id="architecture">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow kicker">How it's built · one picture</span>
+        <h2>Architecture — systems &amp; functional</h2>
+        <p>One engine, drawn two ways: the runtime systems that move the data left-to-right, and the capability layers that make it trustworthy. It all runs on Cloudflare Workers with no outbound internet — sources are captured or pushed in, and screening happens against data already in the store.</p>
+      </div>
+
+      <div class="arch-toggle" id="archToggle" role="tablist">
+        <button role="tab" aria-selected="true" data-av="sys">Systems view</button>
+        <button role="tab" aria-selected="false" data-av="fn">Functional view</button>
+      </div>
+
+      <!-- SYSTEMS -->
+      <div class="arch-view on" data-av="sys">
+        <div class="sysmap">
+          <div class="lane">
+            <div class="lane-h">Sources</div>
+            <div class="node"><b>Sanctions</b><span>OFAC · UN · EU</span><i class="real">REAL</i></div>
+            <div class="node"><b>FX rates</b><span>ECB · exchangerate-api</span><i class="real">REAL</i></div>
+            <div class="node"><b>Competitor pricing</b><span>World Bank RPW</span><i class="real">REAL</i></div>
+            <div class="node"><b>PEP watchlist</b><span>OpenSanctions</span><i class="real">REAL</i></div>
+            <div class="node"><b>Push-ingestion</b><span>licensed · KYC backend</span><i class="rep">no egress</i></div>
+          </div>
+
+          <div class="flowcol" aria-hidden="true"><i>›</i><i>›</i><i>›</i></div>
+
+          <div class="lane core">
+            <div class="lane-h">Argus core · zero-egress pipeline</div>
+            <div class="corebox">
+              <div class="pipe-mini">
+                <div class="pnode"><b>Acquire</b><span>cond-GET · hash</span></div><span class="pchev">›</span>
+                <div class="pnode"><b>Diff</b><span>field-level</span></div><span class="pchev">›</span>
+                <div class="pnode hub"><b>SCD2 store</b><span>versioned history</span></div><span class="pchev">›</span>
+                <div class="pnode"><b>Fan-out</b><span>HMAC · A/B/C</span></div>
+              </div>
+              <div class="sat">
+                <div class="satc"><b>Dual-brain resolve</b>Reasoning Opus → Decision Haiku</div>
+                <div class="satc"><b>Screening</b>OFAC/UN/EU + PEP, on-platform</div>
+                <div class="satc"><b>Data Quality</b>cross-source · coverage</div>
+                <div class="satc"><b>Compliance guard</b>robots · ToS · audit log</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flowcol" aria-hidden="true"><i>›</i><i>›</i><i>›</i></div>
+
+          <div class="lane">
+            <div class="lane-h">Consumers</div>
+            <div class="node"><b>Pricing desk</b><span>competitor moves</span></div>
+            <div class="node"><b>Compliance desk</b><span>new designations</span></div>
+            <div class="node"><b>FX desk</b><span>rate divergence</span></div>
+            <div class="node"><b>Risk desk</b><span>reputation</span></div>
+            <div class="node"><b>KYC desk</b><span>onboarding verdicts</span></div>
+          </div>
+        </div>
+        <div class="platform">
+          <span class="pf"><b>Cloudflare Workers</b> · D1 (SCD2 store) · <b>TrueFoundry</b> dual-brain · VibeOps delivery</span>
+          <span class="zero">◦ ZERO EGRESS · nothing to allowlist</span>
+        </div>
+      </div>
+
+      <!-- FUNCTIONAL -->
+      <div class="arch-view" data-av="fn">
+        <div class="arch-fn">
+          <div class="fn-layer"><div class="fn-t">Acquisition<span>get the data in</span></div><div class="fn-chips"><span class="fn-chip">conditional-GET (ETag/304)</span><span class="fn-chip">content-hash short-circuit</span><span class="fn-chip">push-ingestion (no egress)</span><span class="fn-chip">compliance guard · robots/ToS</span></div></div>
+          <div class="fn-layer"><div class="fn-t">Schema &amp; normalization<span>make it typed</span></div><div class="fn-chips"><span class="fn-chip">declarative source registry</span><span class="fn-chip">zod-validated shapes</span><span class="fn-chip">per-entity normalizers</span><span class="fn-chip">add a use case = a config entry</span></div></div>
+          <div class="fn-layer"><div class="fn-t">Semantic store<span>keep the history</span></div><div class="fn-chips"><span class="fn-chip">SCD2 versioning</span><span class="fn-chip">field-level diff (material only)</span><span class="fn-chip">as-of time-travel</span><span class="fn-chip">delist detection</span></div></div>
+          <div class="fn-layer"><div class="fn-t">Intelligence<span>make it mean something</span></div><div class="fn-chips"><span class="fn-chip">dual-brain entity resolution</span><span class="fn-chip">sanctions / PEP screening</span><span class="fn-chip">reputation &amp; KYC scoring</span><span class="fn-chip">bounded · auditable · temp 0</span></div></div>
+          <div class="fn-layer"><div class="fn-t">Quality &amp; governance<span>keep it honest</span></div><div class="fn-chips"><span class="fn-chip">cross-source data quality</span><span class="fn-chip">provenance &amp; last-updated</span><span class="fn-chip">real vs representative labels</span><span class="fn-chip">SSO access control</span></div></div>
+          <div class="fn-layer"><div class="fn-t">Delivery<span>get it to the desk</span></div><div class="fn-chips"><span class="fn-chip">A · snapshot pull</span><span class="fn-chip">B · delta stream</span><span class="fn-chip">C · HMAC webhook</span><span class="fn-chip">per-subscriber content filters</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSOLE -->
+  <section class="band alt" id="console">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow kicker">Every screen · the full console</span>
+        <h2>Nothing hidden. Click any tab.</h2>
+        <p>This is the operator's console — the same tabs the live app ships. Twelve views, from browsing data to auditing the AI to previewing exactly what a subscriber receives.</p>
+      </div>
+
+      <div class="console">
+        <div class="console-chrome">
+          <span class="dots" style="display:flex;gap:6px"><i style="width:11px;height:11px;border-radius:50%;background:#ff5f57;display:block"></i><i style="width:11px;height:11px;border-radius:50%;background:#febc2e;display:block"></i><i style="width:11px;height:11px;border-radius:50%;background:#28c840;display:block"></i></span>
+          <span class="u">pe.vibes.payoapp.net / argus-engine</span>
+        </div>
+        <div class="ctabs" role="tablist" id="ctabs">
+          <button class="ctab" role="tab" aria-selected="true" data-c="explore">Data Explorer</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="dq">Data Quality</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="sources">Sources</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="catalog">Source Catalog</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="subs">Subscribers</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="ingest">Ingest</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="query">Query (as-of)</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="ai">Dual-brain AI</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="changes">Changes</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="deliveries">Deliveries</button>
+        </div>
+        <div class="cbody" id="cbody">
+
+          <div class="cpanel on" data-c="explore">
+            <h4>Data Explorer</h4>
+            <p class="desc">Pick a schema, get an executive dashboard: headline KPIs, a click-to-filter breakdown, and the raw records — with the source and timestamp on every row.</p>
+            <div class="schemachips">
+              <span class="schemachip sel">Company KYC <span class="c">7</span></span>
+              <span class="schemachip">Sanctions <span class="c">51</span></span>
+              <span class="schemachip">Competitor FX <span class="c">18</span></span>
+              <span class="schemachip">FX rates <span class="c">10</span></span>
+              <span class="schemachip">PEPs <span class="c">18</span></span>
+              <span class="schemachip">Individuals <span class="c">4</span></span>
+            </div>
+            <div class="cols2">
+              <div class="mini-card"><div class="h">KPIs · company_subject</div>
+                <div class="kpi-row" style="margin:0"><div class="kpi-mini"><b>7</b><span>companies</span></div><div class="kpi-mini"><b>63</b><span>avg score</span></div><div class="kpi-mini"><b class="bad">2</b><span>sanctions hits</span></div></div>
+              </div>
+              <div class="mini-card"><div class="h">Breakdown · by band (click to filter)</div>
+                <div class="div-row"><span class="div-lbl" style="width:64px">high</span><div class="div-track"><span class="div-fill g" style="width:60%"></span></div><span class="div-bps">3</span></div>
+                <div class="div-row"><span class="div-lbl" style="width:64px">medium</span><div class="div-track"><span class="div-fill a" style="width:20%"></span></div><span class="div-bps">1</span></div>
+                <div class="div-row"><span class="div-lbl" style="width:64px">low</span><div class="div-track"><span class="div-fill r" style="width:60%"></span></div><span class="div-bps">3</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cpanel" data-c="dq">
+            <h4>Data Quality</h4>
+            <p class="desc">Two numbers, never collapsed: a <b>score</b> (quality of the data we have) and a <b>coverage</b> (how much we could actually judge). Below 34% coverage the score is withheld as "insufficient data" — never a confident number backed by one field.</p>
+            <div class="cols2">
+              <div class="mini-card"><div class="h">Argus DQ Index</div>
+                <div class="gauge"><span class="num">89</span><div><div class="prov"><b>92%</b> covered</div><div class="prov">7 judgeable · median 91</div></div></div>
+              </div>
+              <div class="mini-card"><div class="h">Per-source scorecard</div>
+                <div class="prov" style="margin-bottom:8px">ecb-fx <b>96</b> · rpw-corridors <b>93</b> · ofac-sdn <b>90</b></div>
+                <div class="h">dimensions</div>
+                <div class="seg"><i class="sg"></i><i class="sg"></i><i class="sg"></i><i class="sa"></i><i class="sg"></i><i class="sn"></i></div>
+                <div class="prov">agreement · validity · freshness · completeness · coverage · <span class="muted">(n/a)</span></div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:14px">Accuracy is shown as <b>not instrumented</b> 🔒 — there's no ground-truth table, so Argus refuses to print a fake accuracy score. Honest absence beats a fabricated 98%.</div>
+          </div>
+
+          <div class="cpanel" data-c="sources">
+            <h4>Sources — provenance & last-updated</h4>
+            <p class="desc">Every source states where its data came from, how often the real upstream refreshes, and the as-of date of what we hold right now. No source is presented as fresher than it is.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Source</th><th>Upstream</th><th>Data as-of</th><th>Kind</th></tr></thead>
+              <tbody>
+                <tr><td>OFAC SDN</td><td>daily</td><td class="mono">2026-07-01</td><td><span class="badge b-real">REAL · captured</span></td></tr>
+                <tr><td>UN Security Council</td><td>on change</td><td class="mono">2026-06-10</td><td><span class="badge b-real">REAL · captured</span></td></tr>
+                <tr><td>EU FSF</td><td>on change</td><td class="mono">2026-06-05</td><td><span class="badge b-real">REAL · captured</span></td></tr>
+                <tr><td>ECB (Frankfurter)</td><td>business-daily</td><td class="mono">2026-07-07</td><td><span class="badge b-real">REAL · captured</span></td></tr>
+                <tr><td>World Bank RPW</td><td>quarterly</td><td class="mono">2025-09-30</td><td><span class="badge b-real">REAL · captured</span></td></tr>
+                <tr><td>Reuters/LSEG FX</td><td>real-time</td><td class="mono">—</td><td><span class="badge b-rep">licensed · pending</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="cpanel" data-c="catalog">
+            <h4>Source Catalog</h4>
+            <p class="desc">The wider OSINT universe Argus targets for LATAM company vetting (BR · AR · UY), by decision area. Each entry declares its access method and update cadence — <b class="good">● live</b> flowing now, <b class="warnc">◐ wire-first</b> free &amp; drop-in next, <b class="muted">○ roadmap</b>.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Decision area</th><th>Source</th><th>Country</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Reputation</td><td>OFAC / UN / EU sanctions</td><td class="mono">GLOBAL</td><td class="good">● live</td></tr>
+                <tr><td>Reputation</td><td>OpenSanctions PEP</td><td class="mono">GLOBAL</td><td class="good">● live</td></tr>
+                <tr><td>Legitimacy</td><td>Registro Nacional de Sociedades</td><td class="mono">AR</td><td class="warnc">◐ wire-first</td></tr>
+                <tr><td>Maturity</td><td>BCRA — deudores + cheques</td><td class="mono">AR</td><td class="warnc">◐ wire-first</td></tr>
+                <tr><td>Legitimacy</td><td>Receita Federal (CNPJ)</td><td class="mono">BR</td><td class="muted">○ roadmap</td></tr>
+                <tr><td>Capability</td><td>MercadoLibre seller profiles</td><td class="mono">AR</td><td class="muted">○ roadmap</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="cpanel" data-c="subs">
+            <h4>Subscribers — who gets what, how</h4>
+            <p class="desc">Configure a consumer: an entity type, a delivery pattern, an optional content filter. Preview shows the exact HMAC-signed payload it would receive — the delivery contract, visible before anything ships.</p>
+            <div class="cols2">
+              <div class="mini-card"><div class="h">Subscribers</div>
+                <div class="prov" style="line-height:2"><b>Pricing desk</b> · <span class="badge b-rep">C · webhook push</span><br><b>Compliance desk</b> · <span class="badge b-rep">C · webhook push</span><br><b>FX desk</b> · <span class="badge b-rep">filter: USA-</span><br><b>KYC desk</b> · <span class="badge b-rep">A · snapshot pull</span></div>
+              </div>
+              <div class="mini-card"><div class="h">Payload preview · Compliance desk</div>
+                <pre style="margin:0;font-family:var(--mono);font-size:11px;background:#13151d;color:#d7dae2;padding:12px;border-radius:8px;overflow-x:auto">{
+  "entityType": "sanctioned_entity",
+  "delivery": "webhook",
+  "changes": 2,
+  "signature": "hmac:9c1f… ✓"
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="cpanel" data-c="ingest">
+            <h4>Ingest — real data, zero egress</h4>
+            <p class="desc">The platform can't reach the open internet, so Argus also takes data the other way: paste or upload a real payload and it runs the <b>exact same pipeline</b> — normalize → diff → SCD2 → dual-brain → fan-out. This is how licensed or login-walled feeds arrive with no dependency.</p>
+            <div class="mini-card"><div class="h">POST /api/argus/ingest · sanctioned_entity</div>
+              <pre style="margin:0;font-family:var(--mono);font-size:11px;background:#13151d;color:#d7dae2;padding:12px;border-radius:8px;overflow-x:auto">{ "provider":"un",
+  "sdnEntry":[ { "uid":"NK-2Qo…", "lastName":"KOREA UNITED DEVELOPMENT BANK",
+    "programList":{"program":["UN-SC1718"]} } ] }
+→ ✓ material · 1 change · 1 delivery (run #241)</pre></div>
+          </div>
+
+          <div class="cpanel" data-c="query">
+            <h4>Query (as-of) — time travel</h4>
+            <p class="desc">Every entity is versioned (SCD2). Ask the store what it looked like <em>now</em>, or as of any past moment — the same history that powers "what changed and when".</p>
+            <div class="mini-card"><div class="h">GET /api/argus/query?entity_type=fx_rate&amp;as_of=2026-07-01</div>
+              <div class="table-wrap" style="border:0"><table>
+                <thead><tr><th>Pair</th><th class="num">Rate @ Jul 1</th><th class="num">Rate now</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">ecb|EUR-USD</td><td class="num">1.1391</td><td class="num">1.1433</td></tr>
+                  <tr><td class="mono">ecb|EUR-JPY</td><td class="num">184.20</td><td class="num">185.09</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+
+          <div class="cpanel" data-c="ai">
+            <h4>Dual-brain AI — bounded, auditable</h4>
+            <p class="desc">When a genuinely new name appears, two separate model calls decide if it's an alias of something already listed: a Reasoning pass surfaces evidence, a Decision pass returns a bounded verdict. No agentic loop, temperature 0, capped per run, every call logged.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Verdict</th><th>Entity</th><th>Matched</th><th class="num">Conf.</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge b-un">MATCH</span></td><td>CORPORACION CIMEX, S.A.</td><td class="mono">→ ofac|535 CIMEX</td><td class="num">0.86</td></tr>
+                <tr><td><span class="badge b-real">NEW</span></td><td>ALFA COMPANY LIMITED…</td><td class="mono">—</td><td class="num">0.94</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="cpanel" data-c="changes">
+            <h4>Changes — the field-level ledger</h4>
+            <p class="desc">Only <em>material</em> changes are recorded — cosmetic noise is stripped before diffing. This is the audit trail of what moved, when, and in which run.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Entity</th><th>Field</th><th>Before → After</th><th>Kind</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">Wise|USA-BRA</td><td>all_in_pct</td><td>1.62 → <b>1.50</b></td><td><span class="badge b-real">material</span></td></tr>
+                <tr><td class="mono">ecb|EUR-USD</td><td>rate</td><td>1.1391 → <b>1.1433</b></td><td><span class="badge b-real">material</span></td></tr>
+                <tr><td class="mono">un|NK-7ms…</td><td>status</td><td>present → <b>removed</b></td><td><span class="badge b-un">delist</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="cpanel" data-c="deliveries">
+            <h4>Deliveries — signed & idempotent</h4>
+            <p class="desc">When a material change matches a subscriber's filter, Argus fans out an HMAC-signed event. Each delivery is idempotent and the signature is verified — the proof a consumer actually got the right, untampered payload.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Subscriber</th><th>Idempotency key</th><th>HMAC</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Pricing desk</td><td class="mono">a91f-USA-BRA-241</td><td class="good">✓ verified</td><td>delivered</td></tr>
+                <tr><td>Compliance desk</td><td class="mono">7c02-un-241</td><td class="good">✓ verified</td><td>delivered</td></tr>
+                <tr><td>FX aggregation</td><td class="mono">b3d8-EURUSD-241</td><td class="good">✓ verified</td><td>delivered</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONESTY -->
+  <section class="band" id="honesty">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow kicker">The discipline · keeping the promise</span>
+        <h2>Every number traces to a real, dated source — or it's labelled.</h2>
+        <p>Argus never invents a value. Where a free public feed exists, the data is real and captured verbatim. Where it doesn't, the source is clearly marked and the real path is spelled out. Nothing pretends to be more than it is.</p>
+      </div>
+      <div class="cols2" style="grid-template-columns:1fr 1fr;gap:16px">
+        <div class="mini-card"><div class="h" style="color:var(--good)">Real feeds — verbatim, captured, dated</div>
+          <p class="prov" style="line-height:1.9">OFAC SDN · UN Security Council · EU FSF sanctions<br>ECB reference FX · exchangerate-api market FX<br>World Bank competitor pricing · OpenSanctions PEP</p>
+        </div>
+        <div class="mini-card"><div class="h" style="color:var(--muted)">Marked — no free feed (real via paste-ingest)</div>
+          <p class="prov" style="line-height:1.9">Individual reputation KPIs — login-walled platforms<br>Company identity-match — Payoneer KYC backend<br>Reuters/LSEG FX — licensed feed</p>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px"><b>How it runs without internet access.</b> The platform allows zero outbound calls, so Argus captures real public data and replays it on-platform, and screens counterparties against lists already in the hub. No external dependency to break, nothing to allowlist — and the live-fetch path is a one-line flip the day egress is granted.</div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div>
+        <div class="brand" style="color:#fff"><svg class="eye" aria-hidden="true"><use href="#argus-mark"/></svg> Argus</div>
+        <p style="margin-top:10px">A mockup for feedback. The live system runs inside Payoneer at pe.vibes.payoapp.net/argus-engine, behind SSO — this page needs no login so it can be shared and marked up freely.</p>
+      </div>
+      <a class="cta" href="#thesis">↑ Back to the top</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  function wireTabs(tablistId, attr, panelSel){
+    var list=document.getElementById(tablistId); if(!list) return;
+    var tabs=list.querySelectorAll('[role=tab]');
+    var panels=document.querySelectorAll(panelSel);
+    list.addEventListener('click',function(e){
+      var btn=e.target.closest('[role=tab]'); if(!btn) return;
+      var v=btn.getAttribute(attr);
+      tabs.forEach(function(t){t.setAttribute('aria-selected', t===btn?'true':'false');});
+      panels.forEach(function(p){p.classList.toggle('on', p.getAttribute(attr)===v);});
+    });
+  }
+  wireTabs('ucTabs','data-uc','.uc-panel');
+  wireTabs('ctabs','data-c','.cpanel');
+  wireTabs('archToggle','data-av','.arch-view');
+
+  // Hero "aperture" radar — a calm all-seeing sweep, reduced-motion aware.
+  var c=document.getElementById('radar'); if(!c) return;
+  var ctx=c.getContext('2d'), DPR=Math.min(window.devicePixelRatio||1,2), t=0, raf;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var blips=[];
+  for(var i=0;i<9;i++) blips.push({a:Math.random()*Math.PI*2, r:0.25+Math.random()*0.7, ph:Math.random()*Math.PI*2});
+  function size(){ c.width=c.clientWidth*DPR; c.height=c.clientHeight*DPR; }
+  function draw(){
+    size(); var w=c.width,h=c.height; ctx.clearRect(0,0,w,h);
+    var cx=w*0.80, cy=h*0.34, R=Math.max(w,h)*0.55;
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1*DPR;
+    for(var k=1;k<=5;k++){ ctx.beginPath(); ctx.arc(cx,cy,R*k/5,0,Math.PI*2); ctx.stroke(); }
+    ctx.strokeStyle='rgba(255,255,255,0.05)';
+    for(var a=0;a<12;a++){ ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a/12*6.283)*R, cy+Math.sin(a/12*6.283)*R); ctx.stroke(); }
+    // sweep
+    var ang=t*0.6;
+    var g=ctx.createConicGradient? null:null;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,R,ang,ang+0.5); ctx.closePath();
+    var grd=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+    grd.addColorStop(0,'rgba(255,72,0,0.18)'); grd.addColorStop(1,'rgba(255,72,0,0)');
+    ctx.fillStyle=grd; ctx.fill(); ctx.restore();
+    // blips
+    blips.forEach(function(b){
+      var pulse=(Math.sin(t*1.4+b.ph)+1)/2;
+      var x=cx+Math.cos(b.a)*b.r*R, y=cy+Math.sin(b.a)*b.r*R;
+      ctx.beginPath(); ctx.arc(x,y,(1.6+pulse*2.2)*DPR,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,106,51,'+(0.25+pulse*0.5)+')'; ctx.fill();
+    });
+    if(!reduce){ t+=0.016; raf=requestAnimationFrame(draw); }
+  }
+  draw();
+  window.addEventListener('resize',function(){ if(reduce) draw(); });
+})();
+</script>
