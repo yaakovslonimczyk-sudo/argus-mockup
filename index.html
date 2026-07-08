@@ -225,6 +225,22 @@
     .flowcol{flex-direction:row}.flowcol i{transform:rotate(90deg)}
     .fn-layer{grid-template-columns:1fr;gap:9px}
   }
+
+  /* ── Reputation score showcase ────────────────────────────── */
+  .rep-hero{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+  .rep-gauge{flex:0 0 auto;width:104px;text-align:center;border-radius:12px;padding:14px 8px}
+  .rep-gauge.g-high{background:var(--good-bg)}
+  .rep-gauge.g-high .rep-score,.rep-gauge.g-high .rep-band{color:var(--good)}
+  .rep-score{font:800 42px var(--sans);line-height:1;letter-spacing:-.03em}
+  .rep-band{font:700 10px var(--mono);margin-top:5px;letter-spacing:.04em}
+  .rep-id strong{font-size:17px;display:block}
+  .rep-id .mono{font-size:11.5px;color:var(--muted)}
+  .rep-sigchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .rep-sigchips span{font:11px var(--mono);background:var(--hair);color:var(--ink-2);padding:3px 8px;border-radius:999px}
+  .rep-break-h{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:4px 0 9px}
+  .rep-brow{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:3.5px 0}
+  .rep-brow .bl{width:78px;flex:0 0 auto;font-weight:600}
+  .rep-brow .bw{width:40px;flex:0 0 auto;text-align:right;font-family:var(--mono);color:var(--muted)}
 </style>
 
 <div class="argus">
@@ -414,27 +430,32 @@
           <div class="uc-story">
             <p class="uc-q">"Is this freelancer who they claim to be?"</p>
             <h3>Individual reputation score</h3>
-            <p>A transparent 0–100 score from URL traffic, reviews, profile age and network — weighted by platform (LinkedIn is network-led; Fiverr is review-led). Missing signals lower the <em>confidence</em>, never silently fake the score.</p>
+            <p>A transparent 0–100 score. Web signals — reviews, traffic, profile age, network — weighted by platform (LinkedIn is network-led, Fiverr review-led), <em>plus</em> market signals folded in where they exist: a consented <b>UY credit score</b>, Pakistan <b>FBR/PSEB</b> filer status, Paraguay <b>SET/REDIEX</b> registration — with cédula / RUC validated algorithmically. Every point traces to a signal; missing signals lower the confidence, never fake the score.</p>
             <div class="uc-meta">
               <div class="row"><span class="k">Schema</span><code>reputation_subject</code></div>
-              <div class="row"><span class="k">Source</span><span>observed profile KPIs <span class="badge b-rep">representative</span> · real via paste-ingest</span></div>
-              <div class="row"><span class="k">Signal</span><span>score + band + confidence, fully auditable</span></div>
+              <div class="row"><span class="k">Model</span><span>web KPIs + credit + market standing, re-weighted over what's observed</span></div>
+              <div class="row"><span class="k">Output</span><span>score · band · confidence · auditable breakdown</span></div>
               <div class="row"><span class="k">Delivered to</span><span>Risk desk</span></div>
             </div>
           </div>
           <div class="screen">
-            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">reputation · individual</span></div>
+            <div class="screen-bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">reputation · individual · score detail</span></div>
             <div class="screen-body">
-              <div class="table-wrap"><table>
-                <thead><tr><th>Name</th><th>Platform</th><th class="num">Score</th><th>Band</th><th class="num">Conf.</th></tr></thead>
-                <tbody>
-                  <tr><td>A. Mercer</td><td class="mono">linkedin</td><td class="num">82</td><td><span class="band-chip band-high">high</span></td><td class="num">0.90</td></tr>
-                  <tr><td>J. Okafor</td><td class="mono">fiverr</td><td class="num">67</td><td><span class="band-chip band-medium">medium</span></td><td class="num">0.75</td></tr>
-                  <tr><td>L. Santos</td><td class="mono">amazon</td><td class="num">41</td><td><span class="band-chip band-medium">medium</span></td><td class="num">0.50</td></tr>
-                  <tr><td>D. Kim</td><td class="mono">other</td><td class="num">23</td><td><span class="band-chip band-low">low</span></td><td class="num">0.40</td></tr>
-                </tbody>
-              </table></div>
-              <p class="prov" style="margin-top:12px">Every score opens to its breakdown: signal · weight · contribution.</p>
+              <div class="rep-hero">
+                <div class="rep-gauge g-high"><div class="rep-score">78</div><div class="rep-band">HIGH · conf 82%</div></div>
+                <div class="rep-id">
+                  <strong>Ana López</strong>
+                  <span class="mono">fiverr · freelancer · Uruguay</span>
+                  <div class="rep-sigchips"><span>reviews 4.8★ · 640</span><span>traffic 8k/mo</span><span>profile 3.0y</span><span>UY credit 720</span><span>cédula ✓</span></div>
+                </div>
+              </div>
+              <div class="rep-break-h">Score breakdown · re-weighted over the 5 observed signals</div>
+              <div class="rep-brow"><span class="bl">reviews</span><div class="div-track"><span class="div-fill g" style="width:92%"></span></div><span class="bw">36%</span></div>
+              <div class="rep-brow"><span class="bl">UY credit</span><div class="div-track"><span class="div-fill g" style="width:72%"></span></div><span class="bw">29%</span></div>
+              <div class="rep-brow"><span class="bl">profile age</span><div class="div-track"><span class="div-fill a" style="width:58%"></span></div><span class="bw">14%</span></div>
+              <div class="rep-brow"><span class="bl">traffic</span><div class="div-track"><span class="div-fill a" style="width:42%"></span></div><span class="bw">14%</span></div>
+              <div class="rep-brow"><span class="bl">network</span><div class="div-track"><span class="div-fill r" style="width:30%"></span></div><span class="bw">7%</span></div>
+              <p class="prov" style="margin-top:12px">Bars = normalized signal value; % = its re-weighted share. The same model scores LinkedIn (network-led) &amp; Amazon (review-led); PK/PY market signals fold into the same re-weighting.</p>
             </div>
           </div>
         </div>
@@ -604,6 +625,7 @@
         </div>
         <div class="ctabs" role="tablist" id="ctabs">
           <button class="ctab" role="tab" aria-selected="true" data-c="explore">Data Explorer</button>
+          <button class="ctab" role="tab" aria-selected="false" data-c="rep">Reputation</button>
           <button class="ctab" role="tab" aria-selected="false" data-c="dq">Data Quality</button>
           <button class="ctab" role="tab" aria-selected="false" data-c="sources">Sources</button>
           <button class="ctab" role="tab" aria-selected="false" data-c="catalog">Source Catalog</button>
@@ -637,6 +659,35 @@
                 <div class="div-row"><span class="div-lbl" style="width:64px">low</span><div class="div-track"><span class="div-fill r" style="width:60%"></span></div><span class="div-bps">3</span></div>
               </div>
             </div>
+          </div>
+
+          <div class="cpanel" data-c="rep">
+            <h4>Reputation &amp; KYC scoring</h4>
+            <p class="desc">One transparent scorer for people and companies. It re-weights over the signals actually present and returns an auditable breakdown — no black box. Individuals blend web KPIs with market signals (UY credit · PK FBR/PSEB · PY SET/REDIEX); companies add registration, identity-match, market-standing and the sanctions/PEP screen.</p>
+            <div class="cols2">
+              <div class="mini-card"><div class="h">Individuals · reputation_subject</div>
+                <div class="table-wrap" style="border:0"><table>
+                  <thead><tr><th>Name</th><th>Signals</th><th class="num">Score</th><th>Band</th><th class="num">Conf.</th></tr></thead>
+                  <tbody>
+                    <tr><td>Ana López</td><td class="mono">fiverr · UY credit</td><td class="num">78</td><td><span class="band-chip band-high">high</span></td><td class="num">0.82</td></tr>
+                    <tr><td>R. Mehta</td><td class="mono">linkedin</td><td class="num">85</td><td><span class="band-chip band-high">high</span></td><td class="num">0.90</td></tr>
+                    <tr><td>Bilal Khan</td><td class="mono">fiverr · PK FBR/PSEB</td><td class="num">71</td><td><span class="band-chip band-high">high</span></td><td class="num">0.68</td></tr>
+                    <tr><td>D. Kim</td><td class="mono">other</td><td class="num">34</td><td><span class="band-chip band-low">low</span></td><td class="num">0.45</td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div class="mini-card"><div class="h">Companies · company_subject</div>
+                <div class="table-wrap" style="border:0"><table>
+                  <thead><tr><th>Company</th><th class="num">Score</th><th>Band</th><th>Risk</th></tr></thead>
+                  <tbody>
+                    <tr><td>MercadoLibre S.A.</td><td class="num">88</td><td><span class="band-chip band-high">high</span></td><td class="mono">—</td></tr>
+                    <tr><td>Systems Ltd (PK)</td><td class="num">79</td><td><span class="band-chip band-high">high</span></td><td class="mono">PSX-listed</td></tr>
+                    <tr class="tr-flag"><td>CIMEX Trading LLC</td><td class="num">—</td><td><span class="band-chip band-low">low</span></td><td class="bad">sanctions: OFAC</td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:12px">Drill into any score → the breakdown ledger: <b>signal · weight · normalized · contribution</b>. Missing signals lower CONFIDENCE, never the score; a sanctions hit hard-gates the band to LOW.</div>
           </div>
 
           <div class="cpanel" data-c="dq">
