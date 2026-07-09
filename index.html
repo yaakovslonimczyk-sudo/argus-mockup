@@ -262,7 +262,21 @@
   .calc-sum{margin-top:12px;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:11px 14px;line-height:1.7}
   .calc-sum b{color:var(--accent)}
   .mkt{font-weight:600}
-  @media(max-width:820px){.calc-steps,.calc-grid{grid-template-columns:1fr}}
+  .calc-divider{margin:30px 0 16px;padding-top:22px;border-top:1px solid var(--line);font:700 18px var(--sans);letter-spacing:-.01em}
+  .calc-divider span{font:400 13px var(--sans);color:var(--muted);margin-left:8px}
+  .gate-box{margin-top:14px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--ink-2)}
+  .gate-box b{color:var(--bad)}
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .vs .co{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+  .vs .co.pass{border-top:3px solid var(--good)} .vs .co.gated{border-top:3px solid var(--bad)}
+  .vs .co h5{margin:0 0 3px;font-size:15px}
+  .vs .co .subt{font:11.5px var(--mono);color:var(--muted)}
+  .vs .co .comp{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-top:1px solid var(--hair)}
+  .vs .co .comp span{color:var(--muted)}
+  .vs .co .raw{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;align-items:baseline}
+  .vs .co .raw b{font-size:22px;font-weight:800}
+  .vs .co .verdict{margin-top:8px;font-size:12.5px}
+  @media(max-width:820px){.calc-steps,.calc-grid,.vs{grid-template-columns:1fr}}
 </style>
 
 <div class="argus">
@@ -624,6 +638,48 @@
           <span class="muted">Network was missing, so its 0.10 redistributed across the other four and confidence dropped to 93% — the score itself stays honest.</span>
         </div>
       </div>
+
+      <div class="calc-divider">The company variant <span>— KYC &amp; counterparty vetting</span></div>
+      <div class="calc-card">
+        <div class="cc-h">Components &amp; weights <span>(base sums to 1; re-weighted over what's present, same as individuals)</span></div>
+        <div class="table-wrap" style="border:0"><table>
+          <thead><tr><th>Component</th><th class="num">Weight</th><th>Maps to 0–1</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Registration</td><td class="num">0.30</td><td>active <b>1.0</b> · dissolved <b>0.2</b> · not-found <b>0</b></td><td class="muted">company registry</td></tr>
+            <tr><td>Identity match</td><td class="num">0.30</td><td>mean(profile-pic, selfie vs National-ID)</td><td class="muted">Payoneer KYC backend*</td></tr>
+            <tr><td>Name on site</td><td class="num">0.15</td><td>contact found on declared site: yes <b>1.0</b> · no <b>0.2</b></td><td class="muted">web</td></tr>
+            <tr><td>Web reputation</td><td class="num">0.25</td><td>mean(reviews, traffic, domain-age)</td><td class="muted">web · RDAP</td></tr>
+            <tr><td>+ Market standing</td><td class="num good">🇵🇰 +0.25 · 🇵🇾 +0.22</td><td>local tax/registry + credit rating + stock listing</td><td class="muted">local registries</td></tr>
+          </tbody>
+        </table></div>
+        <p class="prov">*Argus <b>scores</b> the identity-match numbers the KYC backend produces — it never runs face-recognition itself.</p>
+      </div>
+
+      <div class="gate-box"><b>Then a KYC gate runs OVER the score.</b> Any one of — <b>sanctions match</b> · <b>ID mismatch</b> (&lt;0.5) · <b>company not registered</b> · <b>dissolved</b> — caps the band at <b>LOW</b>, no matter how high the number is. You can't buy trust past a KYC failure. A <b>PEP match is informational</b> — it flags for review, it does not gate.</div>
+
+      <div class="vs">
+        <div class="co pass">
+          <h5>MercadoLibre S.A. <span class="band-chip band-high" style="float:right">high</span></h5>
+          <span class="subt">AR · registry active · real domain 27y (RDAP)</span>
+          <div class="comp">registration <span>1.00 × 0.30 = 0.300</span></div>
+          <div class="comp">identity match <span>0.95 × 0.30 = 0.285</span></div>
+          <div class="comp">name on site <span>1.00 × 0.15 = 0.150</span></div>
+          <div class="comp">web reputation <span>0.98 × 0.25 = 0.246</span></div>
+          <div class="raw"><span>raw score</span><b>98</b></div>
+          <div class="verdict good">no risk flags → band HIGH ✓</div>
+        </div>
+        <div class="co gated">
+          <h5>CIMEX Trading LLC <span class="band-chip band-low" style="float:right">low</span></h5>
+          <span class="subt">PA · registry active · identity verified 0.89</span>
+          <div class="comp">registration <span>1.00 × 0.30 = 0.300</span></div>
+          <div class="comp">identity match <span>0.89 × 0.30 = 0.267</span></div>
+          <div class="comp">name on site <span>1.00 × 0.15 = 0.150</span></div>
+          <div class="comp">web reputation <span>0.78 × 0.25 = 0.194</span></div>
+          <div class="raw"><span>raw score</span><b>91</b></div>
+          <div class="verdict bad">⚠ sanctions match: OFAC → <b>GATED to LOW</b></div>
+        </div>
+      </div>
+      <p class="prov" style="margin-top:12px">Same math, opposite outcome. CIMEX scores <b>91 on paper</b> — active, verified, decent web presence — but its name matches the real OFAC-designated <b>“CIMEX”</b> already in the hub, so the gate overrides the score to <b>LOW</b>. The number stays honest; the gate is the safety net.</p>
     </div>
   </section>
 
