@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argus — All-seeing data hub · Payoneer</title>
 <style>
   :root{
     --shell:#13151d;        /* console frame: ink-slate, blue-biased (not pure black) */
@@ -209,6 +215,35 @@
   .flowcol i{font-style:normal;font-size:15px;animation:flowpulse 1.4s ease-in-out infinite}
   .flowcol i:nth-child(2){animation-delay:.18s}.flowcol i:nth-child(3){animation-delay:.36s}
   @keyframes flowpulse{0%,100%{opacity:.25}50%{opacity:1}}
+  /* WOW systems SVG */
+  .arch-svg-wrap{overflow-x:auto;border:1px solid var(--line-dk);border-radius:16px;background:rgba(8,10,16,.45);padding:10px}
+  .arch-svg{display:block;min-width:860px;width:100%;height:auto}
+  .arch-svg text{font-family:var(--sans)}
+  .flowline{fill:none;stroke:#ff4800;stroke-width:1.5;opacity:.4;stroke-dasharray:5 8;animation:flowdash 2.6s linear infinite}
+  @keyframes flowdash{to{stroke-dashoffset:-52}}
+  .arch-svg .zone{fill:#9297a4;font:600 11px var(--mono);letter-spacing:.14em}
+  .arch-svg .arch-node{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.16);stroke-width:1}
+  .arch-svg .arch-core{fill:rgba(255,72,0,.045);stroke:rgba(255,72,0,.45);stroke-width:1.4}
+  .arch-svg .pill{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.18)}
+  .arch-svg .cap{fill:rgba(255,72,0,.08);stroke:rgba(255,72,0,.32)}
+  .arch-svg .n-t{fill:#eceff5;font:700 13px var(--sans)}
+  .arch-svg .n-s{fill:#9297a4;font:10.5px var(--mono)}
+  .arch-svg .p-t{fill:#f2f0ee;font:600 12px var(--sans)}
+  .arch-svg .c-t{fill:#ffd9c9;font:600 11px var(--sans)}
+  .arch-svg .core-h{fill:#ff8a5c;font:700 12px var(--mono);letter-spacing:.14em}
+  .arch-svg .eye-cap{fill:#cdd0da;font:600 11px var(--mono)}
+  .arch-svg .chev{fill:#ff6a33;font:13px var(--sans);opacity:.75}
+  .arch-svg .bdg-real{fill:#15c474;font:700 9px var(--mono)}
+  .arch-svg .bdg-rep{fill:#9aa0ad;font:700 9px var(--mono)}
+  .arch-svg .capline{stroke:rgba(255,72,0,.25);stroke-width:1}
+  .arch-svg .pf{fill:#b8bcc9;font:11px var(--mono)} .arch-svg .pf-z{fill:#ff8a5c;font:700 11px var(--mono)}
+
+  /* Argus logo lockup (hero) */
+  .logo-lockup{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .logo-lockup .mark{width:52px;height:52px;flex:0 0 auto}
+  .logo-lockup .wm{font:800 30px var(--sans);letter-spacing:.02em;color:#fff;line-height:1}
+  .logo-lockup .wm small{display:block;font:600 10.5px var(--mono);letter-spacing:.32em;color:var(--accent-2);margin-top:5px}
+
   .platform{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.03);border:1px solid var(--line-dk);border-radius:12px;padding:14px 18px}
   .platform .pf{font:12px var(--mono);color:#b8bcc9}
   .platform .pf b{color:#fff}
@@ -278,6 +313,8 @@
   .vs .co .verdict{margin-top:8px;font-size:12.5px}
   @media(max-width:820px){.calc-steps,.calc-grid,.vs{grid-template-columns:1fr}}
 </style>
+</head>
+<body>
 
 <div class="argus">
 
@@ -315,6 +352,10 @@
   <section class="hero" id="thesis">
     <canvas id="radar" aria-hidden="true"></canvas>
     <div class="wrap">
+      <div class="logo-lockup">
+        <svg class="mark" aria-hidden="true"><use href="#argus-mark"/></svg>
+        <div class="wm">ARGUS<small>ALL-SEEING DATA HUB · PAYONEER</small></div>
+      </div>
       <span class="eyebrow">Payoneer · schema-driven web-data hub</span>
       <h1 style="margin-top:18px">Argus watches the open web so your desks <em>don't have to.</em></h1>
       <p class="lede">Declare a data schema — which sources, how fresh, who gets notified — and Argus keeps it continuously current, cross-checked against a second source, and delivered. One pipeline serves competitor pricing, sanctions, FX, and counterparty KYC. Every number traces back to a real, dated source.</p>
@@ -699,46 +740,84 @@
 
       <!-- SYSTEMS -->
       <div class="arch-view on" data-av="sys">
-        <div class="sysmap">
-          <div class="lane">
-            <div class="lane-h">Sources</div>
-            <div class="node"><b>Sanctions</b><span>OFAC · UN · EU</span><i class="real">REAL</i></div>
-            <div class="node"><b>FX rates</b><span>ECB · exchangerate-api</span><i class="real">REAL</i></div>
-            <div class="node"><b>Competitor pricing</b><span>World Bank RPW</span><i class="real">REAL</i></div>
-            <div class="node"><b>PEP watchlist</b><span>OpenSanctions</span><i class="real">REAL</i></div>
-            <div class="node"><b>Push-ingestion</b><span>licensed · KYC backend</span><i class="rep">no egress</i></div>
-          </div>
+        <div class="arch-svg-wrap">
+          <svg class="arch-svg" viewBox="0 0 1040 600" role="img" aria-label="Argus systems architecture: real sources feed a zero-egress pipeline that delivers to consumer desks">
+            <defs>
+              <radialGradient id="coreglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff4800" stop-opacity=".16"/><stop offset="1" stop-color="#ff4800" stop-opacity="0"/></radialGradient>
+              <radialGradient id="iris" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#ff9a70"/><stop offset="1" stop-color="#ff4800"/></radialGradient>
+            </defs>
 
-          <div class="flowcol" aria-hidden="true"><i>›</i><i>›</i><i>›</i></div>
+            <text class="zone" x="28" y="72">SOURCES · REAL DATA</text>
+            <text class="zone" x="520" y="52" text-anchor="middle">ARGUS CORE · ZERO-EGRESS PIPELINE</text>
+            <text class="zone" x="1012" y="72" text-anchor="end">CONSUMER DESKS</text>
 
-          <div class="lane core">
-            <div class="lane-h">Argus core · zero-egress pipeline</div>
-            <div class="corebox">
-              <div class="pipe-mini">
-                <div class="pnode"><b>Acquire</b><span>cond-GET · hash</span></div><span class="pchev">›</span>
-                <div class="pnode"><b>Diff</b><span>field-level</span></div><span class="pchev">›</span>
-                <div class="pnode hub"><b>SCD2 store</b><span>versioned history</span></div><span class="pchev">›</span>
-                <div class="pnode"><b>Fan-out</b><span>HMAC · A/B/C</span></div>
-              </div>
-              <div class="sat">
-                <div class="satc"><b>Dual-brain resolve</b>Reasoning Opus → Decision Haiku</div>
-                <div class="satc"><b>Screening</b>OFAC/UN/EU + PEP, on-platform</div>
-                <div class="satc"><b>Data Quality</b>cross-source · coverage</div>
-                <div class="satc"><b>Compliance guard</b>robots · ToS · audit log</div>
-              </div>
-            </div>
-          </div>
+            <!-- flow connectors -->
+            <g>
+              <path class="flowline" d="M208,128 C300,128 300,304 356,304"/>
+              <path class="flowline" d="M208,208 C300,208 300,304 356,304"/>
+              <path class="flowline" d="M208,288 C300,288 300,304 356,304"/>
+              <path class="flowline" d="M208,368 C300,368 300,304 356,304"/>
+              <path class="flowline" d="M208,448 C300,448 300,304 356,304"/>
+              <path class="flowline" d="M684,304 C760,304 760,128 832,128"/>
+              <path class="flowline" d="M684,304 C760,304 760,208 832,208"/>
+              <path class="flowline" d="M684,304 C760,304 760,288 832,288"/>
+              <path class="flowline" d="M684,304 C760,304 760,368 832,368"/>
+              <path class="flowline" d="M684,304 C760,304 760,448 832,448"/>
+            </g>
 
-          <div class="flowcol" aria-hidden="true"><i>›</i><i>›</i><i>›</i></div>
+            <!-- core glow + capsule -->
+            <circle cx="520" cy="304" r="236" fill="url(#coreglow)"/>
+            <rect class="arch-core" x="356" y="84" width="328" height="440" rx="18"/>
+            <text class="core-h" x="520" y="110" text-anchor="middle">ARGUS CORE</text>
 
-          <div class="lane">
-            <div class="lane-h">Consumers</div>
-            <div class="node"><b>Pricing desk</b><span>competitor moves</span></div>
-            <div class="node"><b>Compliance desk</b><span>new designations</span></div>
-            <div class="node"><b>FX desk</b><span>rate divergence</span></div>
-            <div class="node"><b>Risk desk</b><span>reputation</span></div>
-            <div class="node"><b>KYC desk</b><span>onboarding verdicts</span></div>
-          </div>
+            <!-- pipeline spine -->
+            <rect class="pill" x="452" y="122" width="136" height="30" rx="8"/><text class="p-t" x="520" y="142" text-anchor="middle">Acquire · cond-GET</text>
+            <text class="chev" x="520" y="170" text-anchor="middle">▼</text>
+            <rect class="pill" x="452" y="176" width="136" height="30" rx="8"/><text class="p-t" x="520" y="196" text-anchor="middle">Field-level diff</text>
+            <text class="chev" x="520" y="226" text-anchor="middle">▼</text>
+
+            <!-- capability chips + their tethers to the eye -->
+            <line class="capline" x1="458" y1="276" x2="480" y2="296"/><line class="capline" x1="458" y1="332" x2="480" y2="312"/>
+            <line class="capline" x1="582" y1="276" x2="560" y2="296"/><line class="capline" x1="582" y1="332" x2="560" y2="312"/>
+            <rect class="cap" x="360" y="262" width="98" height="28" rx="7"/><text class="c-t" x="409" y="280" text-anchor="middle">dual-brain</text>
+            <rect class="cap" x="360" y="318" width="98" height="28" rx="7"/><text class="c-t" x="409" y="336" text-anchor="middle">screening</text>
+            <rect class="cap" x="582" y="262" width="98" height="28" rx="7"/><text class="c-t" x="631" y="280" text-anchor="middle">data quality</text>
+            <rect class="cap" x="582" y="318" width="98" height="28" rx="7"/><text class="c-t" x="631" y="336" text-anchor="middle">compliance</text>
+
+            <!-- SCD2 eye-hub -->
+            <circle cx="520" cy="304" r="52" fill="none" stroke="#ff4800" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2 5"/>
+            <circle cx="520" cy="304" r="40" fill="none" stroke="#ff6a33" stroke-opacity=".5" stroke-width="1.3"/>
+            <path d="M478 304 C497 286 543 286 562 304 C543 322 497 322 478 304 Z" fill="none" stroke="#ff4800" stroke-width="2"/>
+            <circle cx="520" cy="304" r="13" fill="url(#iris)"/>
+            <circle cx="524.5" cy="299.5" r="4" fill="#fff" opacity=".9"/>
+            <text class="eye-cap" x="520" y="374" text-anchor="middle">SCD2 · versioned store</text>
+
+            <text class="chev" x="520" y="398" text-anchor="middle">▼</text>
+            <rect class="pill" x="452" y="410" width="136" height="30" rx="8"/><text class="p-t" x="520" y="430" text-anchor="middle">HMAC fan-out · A/B/C</text>
+
+            <!-- source nodes -->
+            <g>
+              <rect class="arch-node" x="28" y="96" width="180" height="64" rx="11"/><text class="n-t" x="44" y="124">Sanctions</text><text class="n-s" x="44" y="143">OFAC · UN · EU</text><text class="bdg-real" x="194" y="116" text-anchor="end">REAL</text>
+              <rect class="arch-node" x="28" y="176" width="180" height="64" rx="11"/><text class="n-t" x="44" y="204">FX rates</text><text class="n-s" x="44" y="223">ECB · exchangerate-api</text><text class="bdg-real" x="194" y="196" text-anchor="end">REAL</text>
+              <rect class="arch-node" x="28" y="256" width="180" height="64" rx="11"/><text class="n-t" x="44" y="284">Competitor pricing</text><text class="n-s" x="44" y="303">World Bank RPW</text><text class="bdg-real" x="194" y="276" text-anchor="end">REAL</text>
+              <rect class="arch-node" x="28" y="336" width="180" height="64" rx="11"/><text class="n-t" x="44" y="364">PEP watchlist</text><text class="n-s" x="44" y="383">OpenSanctions</text><text class="bdg-real" x="194" y="356" text-anchor="end">REAL</text>
+              <rect class="arch-node" x="28" y="416" width="180" height="64" rx="11"/><text class="n-t" x="44" y="444">Push-ingestion</text><text class="n-s" x="44" y="463">licensed · KYC backend</text><text class="bdg-rep" x="194" y="436" text-anchor="end">NO EGRESS</text>
+            </g>
+
+            <!-- consumer nodes -->
+            <g>
+              <rect class="arch-node" x="832" y="96" width="180" height="64" rx="11"/><text class="n-t" x="848" y="124">Pricing desk</text><text class="n-s" x="848" y="143">competitor moves</text>
+              <rect class="arch-node" x="832" y="176" width="180" height="64" rx="11"/><text class="n-t" x="848" y="204">Compliance desk</text><text class="n-s" x="848" y="223">new designations</text>
+              <rect class="arch-node" x="832" y="256" width="180" height="64" rx="11"/><text class="n-t" x="848" y="284">FX desk</text><text class="n-s" x="848" y="303">rate divergence</text>
+              <rect class="arch-node" x="832" y="336" width="180" height="64" rx="11"/><text class="n-t" x="848" y="364">Risk desk</text><text class="n-s" x="848" y="383">reputation</text>
+              <rect class="arch-node" x="832" y="416" width="180" height="64" rx="11"/><text class="n-t" x="848" y="444">KYC desk</text><text class="n-s" x="848" y="463">onboarding verdicts</text>
+            </g>
+
+            <!-- platform bar -->
+            <rect x="28" y="546" width="984" height="42" rx="10" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
+            <text class="pf" x="46" y="572">Cloudflare Workers · D1 (SCD2 store) · TrueFoundry dual-brain · VibeOps delivery</text>
+            <text class="pf-z" x="994" y="572" text-anchor="end">◦ ZERO EGRESS · nothing to allowlist</text>
+          </svg>
         </div>
         <div class="platform">
           <span class="pf"><b>Cloudflare Workers</b> · D1 (SCD2 store) · <b>TrueFoundry</b> dual-brain · VibeOps delivery</span>
@@ -1059,3 +1138,5 @@
   window.addEventListener('resize',function(){ if(reduce) draw(); });
 })();
 </script>
+</body>
+</html>
