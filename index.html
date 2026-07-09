@@ -28,7 +28,12 @@
     --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   }
   *{box-sizing:border-box}
-  .argus{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  html{scroll-behavior:smooth}
+  /* overflow-x:clip prevents sideways scroll WITHOUT creating a scroll container
+     (overflow-x:hidden would force overflow-y:auto and break anchor/page scroll). */
+  .argus{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;max-width:100%}
+  [id]{scroll-margin-top:72px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   .argus img{max-width:100%}
   .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
   h1,h2,h3{text-wrap:balance;margin:0;font-weight:750;letter-spacing:-.02em}
@@ -1101,6 +1106,12 @@
   }
   wireTabs('ucTabs','data-uc','.uc-panel');
   wireTabs('ctabs','data-c','.cpanel');
+
+  // Reliable anchor jump: heavy async layout (SVG/canvas) can defeat the browser's
+  // on-load scroll to #hash, so re-apply it once the page has settled + on hashchange.
+  function jumpToHash(){ if(!location.hash) return; var el=document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView(); }
+  window.addEventListener('hashchange', jumpToHash);
+  window.addEventListener('load', function(){ setTimeout(jumpToHash, 80); });
   wireTabs('archToggle','data-av','.arch-view');
 
   // Hero "aperture" radar — a calm all-seeing sweep, reduced-motion aware.
